@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · CodeFaiz POS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-root"></div>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      Auth.require();
+      UI.renderShell("settings.html", "Settings");
+      var main = document.getElementById("main");
+
+      function draw() {
+        var count = 0;
+        Object.keys(localStorage).forEach(function (k) { if (k.indexOf("pos_v1_") === 0) count++; });
+        main.innerHTML =
+          '<h1>Settings & data</h1>' +
+          '<p class="hint">All data is stored in this browser only. Export a backup regularly.</p>' +
+          '<div id="notice"></div>' +
+          '<section class="card"><h2>Backup</h2><p>Export every table as a JSON file, or restore from one.</p>' +
+          '<div class="toolbar"><button class="btn" id="exp">Export JSON</button>' +
+          '<label class="btn btn-outline" style="cursor:pointer">Import JSON<input type="file" id="imp" accept="application/json" style="display:none"></label></div></section>' +
+          '<section class="card"><h2>Sample data</h2><p>Stored keys: ' + count + '</p>' +
+          '<button class="btn btn-danger" id="reset">Reset to sample data</button></section>';
+
+        main.querySelector("#exp").addEventListener("click", function () {
+          var blob = new Blob([JSON.stringify(Data.exportAll(), null, 2)], { type: "application/json" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "pos-backup-" + Data.today() + ".json";
+          a.click();
+          URL.revokeObjectURL(a.href);
+          UI.toast("Backup downloaded.", "success");
+        });
+        main.querySelector("#imp").addEventListener("change", function (e) {
+          var f = e.target.files[0];
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              UI.confirmDialog("Replace all data?", "Importing will overwrite the current data in this browser.", "Import", function () {
+                Data.importAll(JSON.parse(reader.result));
+                UI.toast("Backup imported.", "success");
+                draw();
+              });
+            } catch (err) { UI.toast("Invalid backup file: " + err.message, "error"); }
+          };
+          reader.readAsText(f);
+        });
+        main.querySelector("#reset").addEventListener("click", function () {
+          UI.confirmDialog("Reset data?", "All records will be replaced with sample data.", "Reset", function () {
+            Data.resetDemo(); UI.toast("Sample data restored.", "success"); draw();
+          });
+        });
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>

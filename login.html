@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login · CodeFaiz POS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card" aria-labelledby="lt">
+      <h1 id="lt">Log in</h1>
+      <p class="hint">Demo only. No password is needed or stored. Choose a role to try the system.</p>
+      <form id="loginForm" novalidate>
+        <div class="field"><label for="em">Email</label><input id="em" type="email" value="owner@demo.shop" required>
+          <div class="error" id="emErr"></div></div>
+        <div class="field"><label for="rl">Role</label>
+          <select id="rl"><option value="owner">Owner</option><option value="cashier">Cashier</option></select></div>
+        <button class="btn" type="submit" style="width:100%">Log in</button>
+      </form>
+      <p class="hint" style="margin-top:1rem">New here? <a href="signup.html">Create a demo account</a> · <a href="index.html">Back to home</a></p>
+    </section>
+  </main>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var em = document.getElementById("em").value.trim();
+      var err = document.getElementById("emErr");
+      if (!/^\S+@\S+\.\S+$/.test(em)) { err.textContent = "Enter a valid email."; return; }
+      var role = document.getElementById("rl").value;
+      Auth.login(em, role);
+      location.href = role === "owner" ? "dashboard.html" : "pos.html";
+    });
+  </script>
+</body>
+</html>

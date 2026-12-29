@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up · CodeFaiz POS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card" aria-labelledby="st">
+      <h1 id="st">Create a demo shop</h1>
+      <p class="hint">Demo only. We do not collect passwords or card details here.</p>
+      <form id="signForm" novalidate>
+        <div class="field"><label for="shop">Shop name *</label><input id="shop" required>
+          <div class="error" id="shopErr"></div></div>
+        <div class="field"><label for="own">Owner name *</label><input id="own" required>
+          <div class="error" id="ownErr"></div></div>
+        <div class="field"><label for="em">Email *</label><input id="em" type="email" required>
+          <div class="error" id="emErr"></div></div>
+        <button class="btn" type="submit" style="width:100%">Create demo account</button>
+      </form>
+      <p class="hint" style="margin-top:1rem">Already have one? <a href="login.html">Log in</a></p>
+    </section>
+  </main>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.getElementById("signForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var shop = document.getElementById("shop").value.trim();
+      var own = document.getElementById("own").value.trim();
+      var em = document.getElementById("em").value.trim();
+      var ok = true;
+      function fail(id, msg) { document.getElementById(id).textContent = msg; ok = false; }
+      document.querySelectorAll(".error").forEach(function (x) { x.textContent = ""; });
+      if (!shop) fail("shopErr", "Shop name is required.");
+      if (!own) fail("ownErr", "Owner name is required.");
+      if (!/^\S+@\S+\.\S+$/.test(em)) fail("emErr", "Enter a valid email.");
+      if (!ok) return;
+      Data.create = null;
+      Data.tenants.create({ shopName: shop, owner: own, email: em, planId: "pl1", status: "active" });
+      Data.session.set({ email: em, role: "owner", name: own, at: Data.now() });
+      location.href = "dashboard.html";
+    });
+  </script>
+</body>
+</html>

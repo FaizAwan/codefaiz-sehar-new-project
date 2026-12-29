@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module · CodeFaiz POS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-root"></div>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/crud.js"></script>
+  <script src="js/modules.js"></script>
+  <script>
+    (function () {
+      Auth.require();
+      var key = new URLSearchParams(location.search).get("m") || "products";
+      var def = MODULES[key];
+      if (!def) { location.href = "dashboard.html"; return; }
+      UI.renderShell("module.html?m=" + key, def.title);
+      var crud = new Crud(document.getElementById("main"), def);
+      crud.render();
+    })();
+  </script>
+</body>
+</html>

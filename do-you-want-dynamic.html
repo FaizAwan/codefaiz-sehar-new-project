@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do you want to make this DYNAMIC? · CodeFaiz POS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-root"></div>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      var s = Data.session.get();
+      var wrap = document.getElementById("app-root");
+      var body =
+        '<main class="content" style="max-width:820px;margin:0 auto">' +
+        '<h1>Do you want to make this DYNAMIC?</h1>' +
+        '<p>Right now this POS is a <strong>front-end demo</strong>. All data is saved in <strong>this browser only</strong> (localStorage). ' +
+        'That means: other devices cannot see your sales, there are no real logins, and clearing browser data erases everything.</p>' +
+        '<section class="card"><h2>The next step</h2>' +
+        '<p>To make it a real, multi-user product you move to a server:</p>' +
+        '<ul><li><strong>Python</strong> (Flask or FastAPI) as the API</li>' +
+        '<li><strong>PostgreSQL</strong> as the database</li>' +
+        '<li>Real logins with hashed passwords and roles</li>' +
+        '<li>Many users, many devices and a live server</li></ul></section>' +
+        '<section class="card"><h2>Upgrade steps</h2><ol>' +
+        '<li>Export your data from Settings (JSON backup).</li>' +
+        '<li>Create a PostgreSQL database and tables matching the modules in <code>js/modules.js</code>.</li>' +
+        '<li>Write a Python API with one set of routes per module (list, get, create, update, delete).</li>' +
+        '<li>In <code>js/data.js</code>, replace the function bodies (list, get, create, update, remove) with <code>fetch()</code> calls to your API. The screens do not change.</li>' +
+        '<li>Replace the demo login in <code>js/auth.js</code> with a real login API and tokens.</li>' +
+        '<li>Import the backup into PostgreSQL and host the server.</li></ol></section>' +
+        '<p><a class="btn" href="dashboard.html">Back to dashboard</a></p>' +
+        "</main>";
+      if (!s) {
+        wrap.innerHTML = body + '<p class="content"><a href="login.html">Please log in first</a></p>';
+      } else {
+        UI.renderShell("do-you-want-dynamic.html", "Make it DYNAMIC");
+        document.getElementById("main").innerHTML = body.replace('<main class="content" style="max-width:820px;margin:0 auto">', "<div>").replace(/<\/main>$/, "</div>");
+      }
+    })();
+  </script>
+</body>
+</html>

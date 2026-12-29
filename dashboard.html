@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · CodeFaiz POS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-root"></div>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/reports.js"></script>
+  <script>
+    Auth.require();
+    UI.renderShell("dashboard.html", "Dashboard");
+    document.getElementById("main").innerHTML = Reports.dashboardHTML();
+  </script>
+</body>
+</html>

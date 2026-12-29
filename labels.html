@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barcode labels · CodeFaiz POS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .label-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+    .label { border: 1px dashed #999; padding: 8px; text-align: center; background: #fff; color: #000; }
+    .label .bars { font-family: monospace; letter-spacing: 2px; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <div id="app-root"></div>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      Auth.require();
+      UI.renderShell("labels.html", "Barcode labels");
+      var main = document.getElementById("main");
+      var products = Data.products.list();
+      var selected = {};
+
+      function draw() {
+        var picks = products.filter(function (p) { return selected[p.id]; });
+        main.innerHTML =
+          '<h1>Barcode labels</h1><p class="hint">Choose products to print shelf labels. Each label shows name, price and barcode number.</p>' +
+          '<section class="card"><h2>Products</h2>' +
+          products.map(function (p) {
+            return '<label style="font-weight:400;display:block;margin:.3rem 0"><input type="checkbox" style="width:auto" data-id="' + UI.esc(p.id) + '"' + (selected[p.id] ? " checked" : "") + "> " + UI.esc(p.name) + " · " + UI.money(p.price) + "</label>";
+          }).join("") +
+          '<div class="toolbar"><button class="btn" id="pr"' + (picks.length ? "" : " disabled") + ">Print labels</button></div></section>" +
+          '<section class="card"><h2>Preview</h2><div class="label-sheet">' +
+          (picks.length ? picks.map(function (p) {
+            return '<div class="label"><strong>' + UI.esc(p.name) + '</strong><div>' + UI.money(p.price) + '</div><div class="bars">|||| ' + UI.esc(p.barcode || p.sku) + ' ||||</div></div>';
+          }).join("") : '<div class="empty">Select products to see labels.</div>') +
+          "</div></section>";
+        main.querySelectorAll("[data-id]").forEach(function (c) {
+          c.addEventListener("change", function () { selected[c.getAttribute("data-id")] = c.checked; draw(); });
+        });
+        var pr = main.querySelector("#pr");
+        if (pr) pr.addEventListener("click", function () {
+          var html = '<div class="label-sheet">' + picks.map(function (p) {
+            return '<div class="label"><strong>' + UI.esc(p.name) + '</strong><div>' + UI.money(p.price) + '</div><div class="bars">|||| ' + UI.esc(p.barcode || p.sku) + ' ||||</div></div>';
+          }).join("") + "</div>";
+          Reports.printReport(html);
+        });
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>

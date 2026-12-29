@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cash register · CodeFaiz POS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-root"></div>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/reports.js"></script>
+  <script>
+    (function () {
+      Auth.require();
+      UI.renderShell("cash.html", "Cash register & shifts");
+      var main = document.getElementById("main");
+      var date = Data.today();
+
+      function render() {
+        var shift = Data.shifts.list(function (s) { return s.date === date && s.status === "active"; })[0];
+        var opening = shift ? shift.opening : 0;
+        var expected = Reports.expectedDrawer(date, opening);
+        main.innerHTML =
+          '<h1>Cash register & shifts</h1>' +
+          '<p class="hint">Expected drawer cash is always opening + cash sales + credit payments - cash returns - cash expenses. It matches the daily sales report.</p>' +
+          '<div id="notice"></div>' +
+          (shift
+            ? '<section class="card"><h2>Open shift (' + UI.esc(shift.cashier) + ')</h2>' +
+              '<p>Opening cash: <strong>' + UI.money(shift.opening) + '</strong></p>' +
+              '<p>Expected cash now: <strong>' + UI.money(expected) + '</strong></p>' +
+              '<div class="form-row"><div class="field"><label for="cnt">Counted cash</label><input id="cnt" type="number" min="0" step="0.01"></div></div>' +
+              '<div class="toolbar"><button class="btn" id="close">Close shift</button>' +
+              '<button class="btn btn-danger" id="rev">Reverse shift (with reason)</button></div></section>'
+            : '<section class="card"><h2>Open a shift</h2>' +
+              '<div class="form-row"><div class="field"><label for="op">Opening cash</label><input id="op" type="number" min="0" step="0.01" value="0"></div>' +
+              '<div class="field"><label for="cash">Cashier</label><input id="cash" value="' + UI.esc(Data.session.get().name) + '"></div></div>' +
+              '<button class="btn" id="open">Open shift</button></section>') +
+          '<section class="card"><h2>Today\'s report</h2><div id="rep"></div><div class="toolbar"><button class="btn btn-outline" id="print">Print report</button></div></section>';
+
+        document.getElementById("rep").innerHTML = Reports.dailyReportHTML(date);
+        document.getElementById("print").addEventListener("click", function () { Reports.printReport(Reports.dailyReportHTML(date)); });
+        var openBtn = document.getElementById("open");
+        if (openBtn) openBtn.addEventListener("click", function () {
+          var v = Number(document.getElementById("op").value);
+          var name = document.getElementById("cash").value.trim();
+          if (isNaN(v) || v < 0) return UI.toast("Opening cash must be 0 or more.", "error");
+          if (!name) return UI.toast("Cashier name is required.", "error");
+          Data.shifts.create({ date: date, cashier: name, opening: v, closing: null, expected: v, status: "active" });
+          render();
+        });
+        var closeBtn = document.getElementById("close");
+        if (closeBtn) closeBtn.addEventListener("click", function () {
+          var counted = document.getElementById("cnt").value;
+          if (counted === "" || Number(counted) < 0) return UI.toast("Enter the counted cash.", "error");
+          var c = Number(counted);
+          var diff = Reports.round(c - expected);
+          Data.shifts.update(shift.id, { closing: c, expected: expected, status: "closed" });
+          UI.toast(diff === 0 ? "Shift closed. Drawer matches the report." : "Shift closed. Difference: " + UI.money(diff), diff === 0 ? "success" : "error");
+          render();
+        });
+        var revBtn = document.getElementById("rev");
+        if (revBtn) revBtn.addEventListener("click", function () {
+          UI.reasonDialog("Reverse shift?", "The shift is kept for audit and marked reversed.", "Reverse shift", function (reason) {
+            try { Data.shifts.remove(shift.id, reason); UI.toast("Shift reversed.", "success"); render(); }
+            catch (e) { UI.toast(e.message, "error"); }
+          });
+        });
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

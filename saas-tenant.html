@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tenant dashboard · CodeFaiz POS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-root"></div>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      Auth.require();
+      UI.renderShell("saas-tenant.html", "Tenant dashboard");
+      var t = Data.tenants.list()[0];
+      var sub = Data.subscriptions.list().filter(function (s) { return s.status === "active"; })[0];
+      var pays = Data.subscriptionPayments.list();
+      document.getElementById("main").innerHTML =
+        '<h1>Tenant dashboard</h1>' +
+        '<div class="grid grid-4">' +
+        '<div class="card stat"><div class="label">Shop</div><div class="value" style="font-size:1.1rem">' + UI.esc(t ? t.shopName : "-") + "</div></div>" +
+        '<div class="card stat"><div class="label">Plan</div><div class="value" style="font-size:1.1rem">Standard · PKR 6,000 / month</div></div>' +
+        '<div class="card stat"><div class="label">Subscription</div><div class="value" style="font-size:1.1rem">' + (sub ? UI.esc(sub.status) + " until " + UI.esc(sub.endDate) : "None") + "</div></div>" +
+        '<div class="card stat"><div class="label">Payments recorded</div><div class="value">' + pays.length + "</div></div>" +
+        "</div>" +
+        '<section class="card"><h2>Recent payments</h2><table><thead><tr><th>Ref</th><th>Date</th><th class="num">Amount</th></tr></thead><tbody>' +
+        (pays.length ? pays.map(function (p) { return "<tr><td>" + UI.esc(p.ref) + "</td><td>" + UI.esc(p.date) + '</td><td class="num">' + UI.money(p.amount) + "</td></tr>"; }).join("") : '<tr><td colspan="3"><div class="empty">No payments yet.</div></td></tr>') +
+        "</tbody></table></section>";
+    })();
+  </script>
+</body>
+</html>

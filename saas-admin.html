@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Super admin · CodeFaiz POS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app-root"></div>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      Auth.require();
+      UI.renderShell("saas-admin.html", "Super admin");
+      var tenants = Data.tenants.list();
+      var subs = Data.subscriptions.list();
+      var paid = Data.subscriptionPayments.list(function (p) { return p.status === "active"; })
+        .reduce(function (x, p) { return x + p.amount; }, 0);
+      document.getElementById("main").innerHTML =
+        '<h1>Super admin panel</h1>' +
+        '<p class="hint">Overview of all tenants. Manage details in the SaaS section of the menu.</p>' +
+        '<div class="grid grid-4">' +
+        '<div class="card stat"><div class="label">Tenants</div><div class="value">' + tenants.length + "</div></div>" +
+        '<div class="card stat"><div class="label">Active subscriptions</div><div class="value">' + subs.filter(function (s) { return s.status === "active"; }).length + "</div></div>" +
+        '<div class="card stat"><div class="label">Payments received</div><div class="value">' + UI.money(paid) + "</div></div>" +
+        '<div class="card stat"><div class="label">Plans</div><div class="value">' + Data.plans.list().length + "</div></div>" +
+        "</div>" +
+        '<section class="card"><h2>Tenants</h2><div class="table-wrap"><table><thead><tr><th>Shop</th><th>Owner</th><th>Status</th></tr></thead><tbody>' +
+        (tenants.length ? tenants.map(function (t) { return "<tr><td>" + UI.esc(t.shopName) + "</td><td>" + UI.esc(t.owner) + "</td><td>" + UI.badge(t.status) + "</td></tr>"; }).join("") : '<tr><td colspan="3"><div class="empty">No tenants yet.</div></td></tr>') +
+        "</tbody></table></div></section>";
+    })();
+  </script>
+</body>
+</html>
